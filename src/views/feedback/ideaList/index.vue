@@ -133,11 +133,11 @@
       </el-table>
 
       <div class="feedback-pagination">
-        <span>共 {{ total }} 条</span>
         <el-config-provider :locale="zhCn">
           <el-pagination
             background
-            layout="sizes, prev, pager, next, jumper"
+            size="small"
+            layout="total, sizes, prev, pager, next, jumper"
             :current-page="queryParams.pageNum"
             :page-size="queryParams.pageSize"
             :page-sizes="[10, 20, 50, 100]"
