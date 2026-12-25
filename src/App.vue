@@ -7,12 +7,12 @@
 <script setup>
 import { watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useStore } from 'vuex'
+import { useTableBarStore } from '@/store/modules/tableBar'
 
 const route = useRoute()
-const store = useStore()
+const tableBarStore = useTableBarStore()
 
-watch(route, () => store.dispatch('setPageLoading', false))
+watch(route, () => tableBarStore.setPageLoading(false))
 
 function changeTitle() {
   const jsonString = sessionStorage.getItem('fluctuantInfo')

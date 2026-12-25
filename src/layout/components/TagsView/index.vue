@@ -43,11 +43,16 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useStore } from 'vuex'
 import { Close } from '@element-plus/icons-vue'
 import ScrollPane from "./ScrollPane";
 import { resolvePath } from '@/utils/path'
-const store = useStore()
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { usePermissionStore } from '@/store/modules/permission'
+import { useSettingsStore } from '@/store/modules/settings'
+
+const tagsViewStore = useTagsViewStore()
+const permissionStore = usePermissionStore()
+const settingsStore = useSettingsStore()
 const route = useRoute()
 const router = useRouter()
 const container = ref()
@@ -58,9 +63,9 @@ const top = ref(0)
 const left = ref(0)
 const selectedTag = ref({})
 const affixTags = ref([])
-const visibleViews = computed(() => store.state.tagsView.visitedViews.filter(view => view.title && view.title !== 'no-name'))
-const routes = computed(() => store.state.permission.routes)
-const theme = computed(() => store.state.settings.theme)
+const visibleViews = computed(() => tagsViewStore.visitedViews.filter(view => view.title && view.title !== 'no-name'))
+const routes = computed(() => permissionStore.routes)
+const theme = computed(() => settingsStore.theme)
 function isActive(view) { return view.path === route.path }
 function activeStyle(view) { return isActive(view) ? { 'background-color': theme.value, 'border-color': theme.value } : {} }
 function isAffix(view) { return Boolean(view.meta?.affix) }
@@ -85,7 +90,7 @@ function addTags(currentRoute = route) {
     sessionStorage.removeItem('tagsView:skipNextRoute')
     return
   }
-  store.dispatch('tagsView/addView', { ...currentRoute, source: 'route', meta: { ...(currentRoute.meta || {}) } })
+  tagsViewStore.addView({ ...currentRoute, source: 'route', meta: { ...(currentRoute.meta || {}) } })
 }
 function moveToCurrentTag() {
   nextTick(() => {
@@ -97,22 +102,22 @@ function moveToCurrentTag() {
   })
 }
 function refreshSelectedTag(view) {
-  store.dispatch('tagsView/delCachedView', view).then(() => nextTick(() => router.replace({ path: '/redirect' + (view.fullPath || view.path) })))
+  tagsViewStore.delCachedView(view).then(() => nextTick(() => router.replace({ path: '/redirect' + (view.fullPath || view.path) })))
 }
 function closeSelectedTag(view) {
-  store.dispatch('tagsView/delView', view).then(({ visitedViews: views }) => {
+  tagsViewStore.delView(view).then(({ visitedViews: views }) => {
     if (isActive(view)) toLastView(views)
   })
 }
 async function closeOthersTags() {
   const target = selectedTag.value
-  await store.dispatch('tagsView/delOthersViews', target)
+  await tagsViewStore.delOthersViews(target)
   if (!isActive(target)) await router.push(tagLocation(target))
   closeMenu()
   moveToCurrentTag()
 }
 async function closeAllTags() {
-  await store.dispatch('tagsView/delAllViews')
+  await tagsViewStore.delAllViews()
   const currentIsAffix = affixTags.value.some(item => item.path === route.path)
   if (!currentIsAffix) router.push('/home')
   closeMenu()

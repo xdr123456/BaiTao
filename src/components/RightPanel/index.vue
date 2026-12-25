@@ -11,15 +11,15 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useStore } from 'vuex'
 import { addClass, removeClass } from '@/utils'
+import { useSettingsStore } from '@/store/modules/settings'
 
 const props = defineProps({ clickNotClose: { type: Boolean, default: false }, buttonTop: { type: Number, default: 250 } })
-const store = useStore()
+const settingsStore = useSettingsStore()
 const rightPanel = ref()
 const show = computed({
-  get: () => store.state.settings.showSettings,
-  set: value => store.dispatch('settings/changeSetting', { key: 'showSettings', value })
+  get: () => settingsStore.showSettings,
+  set: value => settingsStore.changeSetting({ key: 'showSettings', value })
 })
 function closePanel() {
   if (!props.clickNotClose) show.value = false

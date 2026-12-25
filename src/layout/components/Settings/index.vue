@@ -83,27 +83,27 @@
 
 <script setup>
 import { computed, ref } from 'vue'
-import { useStore } from 'vuex'
 import ThemePicker from '@/components/ThemePicker'
 import { changeThme } from '@/api/menu'
+import { useSettingsStore } from '@/store/modules/settings'
 
-const store = useStore()
+const settingsStore = useSettingsStore()
 const activeName = ref('first')
-const theme = computed(() => store.state.settings.theme)
-const sideTheme = computed(() => store.state.settings.sideTheme)
-const themList = computed(() => store.state.settings.themList)
+const theme = computed(() => settingsStore.theme)
+const sideTheme = computed(() => settingsStore.sideTheme)
+const themList = computed(() => settingsStore.themList)
 const settingValue = key => computed({
-  get: () => store.state.settings[key],
-  set: value => store.dispatch('settings/changeSetting', { key, value })
+  get: () => settingsStore[key],
+  set: value => settingsStore.changeSetting({ key, value })
 })
 const fixedHeader = settingValue('fixedHeader')
 const tagsView = settingValue('tagsView')
 const sidebarLogo = settingValue('sidebarLogo')
-function themeChange(value) { store.dispatch('settings/changeSetting', { key: 'theme', value }) }
+function themeChange(value) { settingsStore.changeSetting({ key: 'theme', value }) }
 function handleTheme(value, rowBgColor, colBgColor) {
-  store.dispatch('settings/changeSetting', { key: 'sideTheme', value })
-  store.dispatch('settings/changeSetting', { key: 'rowBgColor', value: rowBgColor })
-  store.dispatch('settings/changeSetting', { key: 'colBgColor', value: colBgColor })
+  settingsStore.changeSetting({ key: 'sideTheme', value })
+  settingsStore.changeSetting({ key: 'rowBgColor', value: rowBgColor })
+  settingsStore.changeSetting({ key: 'colBgColor', value: colBgColor })
   changeThme({ themeStyle: value }).then(res => {
     if (res.code === 200) {
       sessionStorage.setItem('sideTheme', value)

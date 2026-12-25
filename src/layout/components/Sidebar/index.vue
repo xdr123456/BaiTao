@@ -37,19 +37,25 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { useStore } from 'vuex'
 import SidebarItem from './SidebarItem'
 import variables from '@/assets/styles/variables.js'
 import Hamburger from '@/components/Hamburger'
+import { useAppStore } from '@/store/modules/app'
+import { useSettingsStore } from '@/store/modules/settings'
+import { usePermissionStore } from '@/store/modules/permission'
+import { useUserStore } from '@/store/modules/user'
 
-const store = useStore()
+const appStore = useAppStore()
+const settingsStore = useSettingsStore()
+const permissionStore = usePermissionStore()
+const userStore = useUserStore()
 const route = useRoute()
-const settings = computed(() => store.state.settings)
-const sidebar = computed(() => store.getters.sidebar)
-const sidebarRouters = computed(() => store.getters.sidebarRouters)
-const openMenu = computed(() => store.getters.openMenu)
-const avatar = computed(() => store.getters.avatar)
-const showLogo = computed(() => store.state.settings.sidebarLogo)
+const settings = computed(() => settingsStore)
+const sidebar = computed(() => appStore.sidebar)
+const sidebarRouters = computed(() => permissionStore.sidebarRouters)
+const openMenu = computed(() => permissionStore.openMenu)
+const avatar = computed(() => userStore.avatar)
+const showLogo = computed(() => settingsStore.sidebarLogo)
 const isCollapse = computed(() => !sidebar.value.opened)
 const activeMenu = computed(() => route.meta?.activeMenu || route.path)
 const coprRouter = ref([])
@@ -62,7 +68,7 @@ function fillRouter(list, isFalse) {
     }
   })
 }
-function toggleSideBar() { store.dispatch('app/toggleSideBar') }
+function toggleSideBar() { appStore.toggleSideBar() }
 onMounted(() => { coprRouter.value = [...sidebarRouters.value]; fillRouter(coprRouter.value, false) })
 </script>
 

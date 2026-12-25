@@ -1,125 +1,62 @@
-import { login, logout, getInfo, refreshToken } from '@/api/login'
+import { defineStore } from 'pinia'
+import { login as requestLogin, logout as requestLogout, getInfo as requestUserInfo, refreshToken as requestRefreshToken } from '@/api/login'
 import { getToken, setToken, setExpiresIn, removeToken } from '@/utils/auth'
 
-const user = {
-  state: {
+export const useUserStore = defineStore('user', {
+  state: () => ({
     token: getToken(),
+    expires_in: null,
     name: '',
     avatar: '',
     roles: [],
     permissions: [],
-    noticeArr: sessionStorage.getItem('noticeArr') ? JSON.parse(sessionStorage.getItem('noticeArr')) : [],
-  },
-
-  mutations: {
-    SET_TOKEN: (state, token) => {
-      state.token = token
-    },
-    SET_EXPIRES_IN: (state, time) => {
-      state.expires_in = time
-    },
-    SET_NAME: (state, name) => {
-      state.name = name
-    },
-    SET_AVATAR: (state, avatar) => {
-      state.avatar = avatar
-    },
-    SET_ROLES: (state, roles) => {
-      state.roles = roles
-    },
-    SET_PERMISSIONS: (state, permissions) => {
-      state.permissions = permissions
-    },
-    SET_NOTICE:(state, noticeArr) => {
-      state.noticeArr = noticeArr
-    },
-  },
-
+    noticeArr: sessionStorage.getItem('noticeArr') ? JSON.parse(sessionStorage.getItem('noticeArr')) : []
+  }),
   actions: {
-    // 登录
-    Login({ commit }, userInfo) {
+    async login(userInfo) {
       const username = userInfo.username.trim()
-      const password = userInfo.password
-      const code = userInfo.code
-      const uuid = userInfo.uuid
-      const authCode = userInfo.authCode
-      return new Promise((resolve, reject) => {
-        login(username, password, code, uuid,authCode).then(res => {
-          let data = res.data
-          setToken(data.access_token)
-          commit('SET_TOKEN', data.access_token)
-          setExpiresIn(data.expires_in)
-          commit('SET_EXPIRES_IN', data.expires_in)
-          resolve()
-        }).catch(error => {
-          reject(error)
-        })
-      })
+      const { password, code, uuid, authCode } = userInfo
+      const res = await requestLogin(username, password, code, uuid, authCode)
+      const data = res.data
+      this.token = data.access_token
+      setToken(data.access_token)
+      this.expires_in = data.expires_in
+      setExpiresIn(data.expires_in)
     },
-
-    // 获取用户信息
-    GetInfo({ commit, state }) {
-      return new Promise((resolve, reject) => {
-        getInfo(state.token).then(res => {
-          const user = res.user
-          const avatar = user.avatar == "" ? require("@/assets/images/profile.jpg") : user.avatar;
-          if (res.roles && res.roles.length > 0) { // 验证返回的roles是否是一个非空数组
-            commit('SET_ROLES', res.roles)
-            commit('SET_PERMISSIONS', res.permissions)
-          } else {
-            commit('SET_ROLES', ['ROLE_DEFAULT'])
-          }
-          commit('SET_NAME', user.userName)
-          commit('SET_AVATAR', avatar)
-          resolve(res)
-        }).catch(error => {
-          reject(error)
-        })
-      })
+    async getInfo() {
+      const res = await requestUserInfo(this.token)
+      const user = res.user
+      this.avatar = user.avatar == '' ? require('@/assets/images/profile.jpg') : user.avatar
+      if (res.roles && res.roles.length > 0) {
+        this.roles = res.roles
+        this.permissions = res.permissions
+      } else {
+        this.roles = ['ROLE_DEFAULT']
+      }
+      this.name = user.userName
+      return res
     },
-
-    // 刷新token
-    RefreshToken({commit, state}) {
-      return new Promise((resolve, reject) => {
-        refreshToken(state.token).then(res => {
-          setExpiresIn(res.data)
-          commit('SET_EXPIRES_IN', res.data)
-          resolve()
-        }).catch(error => {
-          reject(error)
-        })
-      })
+    async refreshToken() {
+      const res = await requestRefreshToken(this.token)
+      this.expires_in = res.data
+      setExpiresIn(res.data)
     },
-
-    // 退出系统
-    LogOut({ commit, state }) {
-      return new Promise((resolve, reject) => {
-        logout(state.token).then(() => {
-          commit('SET_TOKEN', '')
-          commit('SET_ROLES', [])
-          commit('SET_PERMISSIONS', [])
-          removeToken()
-          resolve()
-        }).catch(error => {
-          reject(error)
-        })
-      })
+    async logOut() {
+      await requestLogout(this.token)
+      this.token = ''
+      this.roles = []
+      this.permissions = []
+      removeToken()
     },
-
-    // 前端 登出
-    FedLogOut({ commit }) {
-      return new Promise(resolve => {
-        commit('SET_TOKEN', '')
-        removeToken()
-        resolve()
-      })
+    fedLogOut() {
+      this.token = ''
+      removeToken()
     },
-
-    // 告示
-    findNotice({commit, state}, noticeArr) {
-      commit('SET_NOTICE', noticeArr)
+    setNotice(noticeArr) {
+      this.noticeArr = noticeArr
     },
+    setAvatar(avatar) {
+      this.avatar = avatar
+    }
   }
-}
-
-export default user
+})

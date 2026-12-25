@@ -29,24 +29,28 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { useStore } from 'vuex'
 import RightPanel from '@/components/RightPanel'
 import { AppMain, Navbar, Settings, Sidebar, TagsView } from './components'
 import variables from '@/assets/styles/variables.js'
+import { useAppStore } from '@/store/modules/app'
+import { useSettingsStore } from '@/store/modules/settings'
+import { useTableBarStore } from '@/store/modules/tableBar'
 
-const store = useStore()
+const appStore = useAppStore()
+const settingsStore = useSettingsStore()
+const tableBarStore = useTableBarStore()
 const route = useRoute()
-const settings = computed(() => store.state.settings)
+const settings = computed(() => settingsStore)
 const theme = computed(() => settings.value.theme)
 const sideTheme = computed(() => settings.value.sideTheme)
-const sidebar = computed(() => store.state.app.sidebar)
-const device = computed(() => store.state.app.device)
+const sidebar = computed(() => appStore.sidebar)
+const device = computed(() => appStore.device)
 const needTagsView = computed(() => settings.value.tagsView)
 const fixedHeader = computed(() => settings.value.fixedHeader)
-const pageLoading = computed(() => store.state.tableBar.pageLoading)
+const pageLoading = computed(() => tableBarStore.pageLoading)
 const showSettings = computed({
   get: () => settings.value.showSettings,
-  set: value => store.dispatch('settings/changeSetting', { key: 'showSettings', value })
+  set: value => settingsStore.changeSetting({ key: 'showSettings', value })
 })
 const classObj = computed(() => ({
   hideSidebar: !sidebar.value.opened,
@@ -55,13 +59,13 @@ const classObj = computed(() => ({
   mobile: device.value === 'mobile',
   loading: pageLoading.value
 }))
-function handleClickOutside() { store.dispatch('app/closeSideBar', { withoutAnimation: false }) }
+function handleClickOutside() { appStore.closeSideBar({ withoutAnimation: false }) }
 function isMobile() { return document.body.getBoundingClientRect().width - 1 < 992 }
 function resizeHandler() {
   if (document.hidden) return
   const mobile = isMobile()
-  store.dispatch('app/toggleDevice', mobile ? 'mobile' : 'desktop')
-  if (mobile) store.dispatch('app/closeSideBar', { withoutAnimation: true })
+  appStore.toggleDevice(mobile ? 'mobile' : 'desktop')
+  if (mobile) appStore.closeSideBar({ withoutAnimation: true })
 }
 watch(route, () => { if (device.value === 'mobile' && sidebar.value.opened) handleClickOutside() })
 onMounted(() => { window.addEventListener('resize', resizeHandler); resizeHandler() })

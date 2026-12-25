@@ -18,9 +18,11 @@
 import { computed, nextTick } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRoute, useRouter } from 'vue-router'
-import { useStore } from 'vuex'
+import { useAppStore } from '@/store/modules/app'
+import { useTagsViewStore } from '@/store/modules/tagsView'
 
-const store = useStore()
+const appStore = useAppStore()
+const tagsViewStore = useTagsViewStore()
 const route = useRoute()
 const router = useRouter()
 const sizeOptions = [
@@ -29,16 +31,16 @@ const sizeOptions = [
   { label: 'Small', value: 'small' },
   { label: 'Mini', value: 'mini' }
 ]
-const size = computed(() => store.getters.size)
+const size = computed(() => appStore.size)
 
 function handleSetSize(value) {
-  store.dispatch('app/setSize', value)
+  appStore.setSize(value)
   refreshView()
   ElMessage.success('Switch Size Success')
 }
 
 function refreshView() {
-  store.dispatch('tagsView/delAllCachedViews', route)
+  tagsViewStore.delAllCachedViews(route)
   nextTick(() => router.replace({ path: `/redirect${route.fullPath}` }))
 }
 </script>

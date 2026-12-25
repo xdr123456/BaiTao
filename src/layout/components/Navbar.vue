@@ -152,12 +152,14 @@
 <script setup>
 import { computed, onMounted, ref, toRefs } from 'vue'
 import { useRouter } from 'vue-router'
-import { useStore } from 'vuex'
 import { ElMessageBox } from 'element-plus'
 import { Setting } from '@element-plus/icons-vue'
 import HomeSvg from '@/components/homeSvg'
 import Screenfull from '@/components/Screenfull'
 import variables from '@/assets/styles/variables.js'
+import { useAppStore } from '@/store/modules/app'
+import { useSettingsStore } from '@/store/modules/settings'
+import { useUserStore } from '@/store/modules/user'
 
 const props = defineProps({
   leftShow: { type: Boolean, default: true },
@@ -166,18 +168,20 @@ const props = defineProps({
 })
 const { leftShow, noHome, changeBgc } = toRefs(props)
 const emit = defineEmits(['openPersonalCenter'])
-const store = useStore()
+const appStore = useAppStore()
+const settingsStore = useSettingsStore()
+const userStore = useUserStore()
 const router = useRouter()
-const settings = computed(() => store.state.settings)
-const sidebar = computed(() => store.getters.sidebar)
-const avatar = computed(() => store.getters.avatar)
-const device = computed(() => store.getters.device)
-const noticeArr = computed(() => store.getters.noticeArr)
+const settings = computed(() => settingsStore)
+const sidebar = computed(() => appStore.sidebar)
+const avatar = computed(() => userStore.avatar)
+const device = computed(() => appStore.device)
+const noticeArr = computed(() => userStore.noticeArr)
 const title = ref('')
 const screenfullStatus = ref(true)
 const setting = computed({
-  get: () => store.state.settings.showSettings,
-  set: value => store.dispatch('settings/changeSetting', { key: 'showSettings', value })
+  get: () => settingsStore.showSettings,
+  set: value => settingsStore.changeSetting({ key: 'showSettings', value })
 })
 onMounted(() => {
   const info = JSON.parse(sessionStorage.getItem('fluctuantInfo') || '{}')
@@ -186,11 +190,11 @@ onMounted(() => {
 function openPersonalCenter() { emit('openPersonalCenter') }
 function openSettings() { setting.value = true }
 function home() { router.push('/home') }
-function toggleSideBar() { store.dispatch('app/toggleSideBar') }
+function toggleSideBar() { appStore.toggleSideBar() }
 function clearAllCookie() { window.localStorage.clear(); window.sessionStorage.clear() }
 function logout() {
   ElMessageBox.confirm('确定注销并退出系统吗？', '提示', { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' }).then(() => {
-    clearAllCookie(); store.dispatch('LogOut').then(() => { location.href = `${import.meta.env.BASE_URL}login` })
+    clearAllCookie(); userStore.logOut().then(() => { location.href = `${import.meta.env.BASE_URL}login` })
   }).catch(() => {})
 }
 function handleScreenfull(value) { screenfullStatus.value = value }

@@ -1,15 +1,19 @@
 import router from './router'
-import store from './store'
 import { ElMessage } from 'element-plus'
 import NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
 import { getToken } from '@/utils/auth'
+import { useUserStore } from '@/store/modules/user'
+import { usePermissionStore } from '@/store/modules/permission'
+import { useTagsViewStore } from '@/store/modules/tagsView'
 
 NProgress.configure({ showSpinner: false })
 
 const whiteList = ['/login', '/auth-redirect', '/bind', '/register']
 
 router.beforeEach((to, from, next) => {
+  const userStore = useUserStore()
+  const permissionStore = usePermissionStore()
   NProgress.start()
   if (getToken()) {
     /* has token*/
@@ -17,18 +21,16 @@ router.beforeEach((to, from, next) => {
       next({ path: '/' })
       NProgress.done()
     } else {
-      if (store.getters.roles.length === 0) {
+      if (userStore.roles.length === 0) {
         // 判断当前用户是否已拉取完user_info信息
-        store.dispatch('GetInfo').then(res => {
-          // 拉取user_info
-          const roles = res.roles
-          store.dispatch('GenerateRoutes', { roles }).then(accessRoutes => {
+        userStore.getInfo().then(() => {
+          permissionStore.generateRoutes().then(accessRoutes => {
             // 根据roles权限生成可访问的路由表
             accessRoutes.forEach(route => router.addRoute(route)) // 动态添加可访问路由表
             next({ ...to, replace: true }) // hack方法 确保addRoutes已完成
           })
         }).catch(err => {
-            store.dispatch('LogOut').then(() => {
+            userStore.logOut().then(() => {
             ElMessage.error(err)
               next({ path: '/' })
             })
@@ -51,7 +53,7 @@ router.beforeEach((to, from, next) => {
 
 router.afterEach(to => {
   if (to.path === '/home') {
-    store.dispatch('tagsView/clearViews')
+    useTagsViewStore().clearViews()
     sessionStorage.removeItem('tagsView:sidebarPath')
   }
   NProgress.done()

@@ -27,18 +27,21 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useStore } from 'vuex'
 import { AppMain } from "@/layout/components/index";
-const store = useStore()
+import { useTagsViewStore } from '@/store/modules/tagsView'
+import { useTableBarStore } from '@/store/modules/tableBar'
+
+const tagsViewStore = useTagsViewStore()
+const tableBarStore = useTableBarStore()
 const route = useRoute()
 const router = useRouter()
 const editableTabsValue = ref('')
-const visitedViews = computed(() => store.state.tagsView.visitedViews)
-const loading = computed(() => store.state.tableBar.pageLoading)
+const visitedViews = computed(() => tagsViewStore.visitedViews)
+const loading = computed(() => tableBarStore.pageLoading)
 function routerTo(tag) { editableTabsValue.value = tag.title; router.push({ path: tag.path, query: tag.query, fullPath: tag.fullPath }) }
 function removeTab() {}
 function addTags() {
-  if (route.name) store.dispatch('tagsView/addView', route)
+  if (route.name) tagsViewStore.addView(route)
   const current = visitedViews.value.find(item => item.name === route.name)
   if (current) editableTabsValue.value = current.title
 }

@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { ElMessageBox, ElMessage } from 'element-plus'
-import store from '@/store'
+import { useTableBarStore } from '@/store/modules/tableBar'
+import { useUserStore } from '@/store/modules/user'
 import { getToken } from '@/utils/auth'
 import errorCode from '@/utils/errorCode'
 
@@ -50,16 +51,16 @@ service.interceptors.request.use(config => {
 // 响应拦截器
 service.interceptors.response.use(res => {
     if (res.config && res.config.data && typeof res.config.data === 'string' && JSON.parse(JSON.parse(JSON.stringify(res.config.data))).listStatus) {
-        store.dispatch('setPageLoading', false)
+        useTableBarStore().setPageLoading(false)
     } else if (res.config && res.config.data && JSON.parse(JSON.stringify(res.config.data)).listStatus) {
-        store.dispatch('setPageLoading', false)
+        useTableBarStore().setPageLoading(false)
     }
     // 未设置状态码则默认成功状态
     const code = res.data.code || 200
     // 获取错误信息
     const msg = errorCode[code] || res.data.msg || errorCode['default']
     if (msg == '登录状态已过期') {
-        store.dispatch('LogOut').then(() => {
+        useUserStore().logOut().then(() => {
             location.href = `${import.meta.env.BASE_URL}login`
         })
     }
@@ -70,7 +71,7 @@ service.interceptors.response.use(res => {
             type: 'warning'
         }
         ).then(() => {
-            store.dispatch('LogOut').then(() => {
+            useUserStore().logOut().then(() => {
                 location.href = `${import.meta.env.BASE_URL}login`
             })
         })
@@ -98,7 +99,7 @@ service.interceptors.response.use(res => {
     }
 },
     error => {
-        store.dispatch('setPageLoading', false)
+        useTableBarStore().setPageLoading(false)
         let { message } = error
         if (message == 'Network Error') {
             message = '后端接口连接异常'

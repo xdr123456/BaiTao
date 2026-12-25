@@ -20,11 +20,11 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useStore } from 'vuex'
 import Fuse from 'fuse.js/dist/fuse.min.js'
 import { resolvePath } from '@/utils/path'
+import { usePermissionStore } from '@/store/modules/permission'
 
-const store = useStore()
+const permissionStore = usePermissionStore()
 const router = useRouter()
 const headerSearchSelect = ref()
 const search = ref('')
@@ -32,7 +32,7 @@ const options = ref([])
 const searchPool = ref([])
 const show = ref(false)
 const fuse = ref()
-const routes = computed(() => store.getters.permission_routes)
+const routes = computed(() => permissionStore.routes)
 const ishttp = url => url.indexOf('http://') !== -1 || url.indexOf('https://') !== -1
 function initFuse(list) {
   fuse.value = new Fuse(list, { shouldSort: true, threshold: 0.4, location: 0, distance: 100, maxPatternLength: 32, minMatchCharLength: 1, keys: [{ name: 'title', weight: 0.7 }, { name: 'path', weight: 0.3 }] })

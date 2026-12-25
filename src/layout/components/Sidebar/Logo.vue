@@ -57,14 +57,14 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { useStore } from 'vuex'
 import variables from '@/assets/styles/variables.js'
+import { useSettingsStore } from '@/store/modules/settings'
 
 defineProps({ collapse: { type: Boolean, required: true } })
-const store = useStore()
+const settingsStore = useSettingsStore()
 const title = ref('')
 const logo = ref('')
-const sideTheme = computed(() => store.state.settings.sideTheme)
+const sideTheme = computed(() => settingsStore.sideTheme)
 onMounted(() => {
   const info = JSON.parse(sessionStorage.getItem('fluctuantInfo') || '{}')
   title.value = info.menuName || ''

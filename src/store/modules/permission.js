@@ -1,62 +1,40 @@
+import { defineStore } from 'pinia'
 import { markRaw } from 'vue'
 import { constantRoutes } from '@/router'
 import { getRouters } from '@/api/menu'
 import Layout from '@/layout/index'
 import ParentView from '@/components/ParentView';
-let openArr = []
-const permission = {
-  state: {
+export const usePermissionStore = defineStore('permission', {
+  state: () => ({
     routes: [],
     addRoutes: [],
     sidebarRouters: [],
-    openMenu: [],
-  },
-  mutations: {
-    SET_ROUTES: (state, routes) => {
-      state.addRoutes = routes
-      state.routes = constantRoutes.concat(routes)
-    },
-    SET_SIDEBAR_ROUTERS: (state, routers) => {
-      state.sidebarRouters = constantRoutes.concat(routers)
-    },
-    OPEN_MENU: (state, menuList) => {
-      state.openMenu = menuList
-    }
-  },
+    openMenu: []
+  }),
   actions: {
-    // 生成路由
-    GenerateRoutes({ commit }) {
-      let queryId = ''
-      if (sessionStorage.routerId) {
-        queryId = sessionStorage.routerId == undefined ? '' : sessionStorage.routerId
-      }
-      return new Promise ( resolve => {
-        // 向后端请求路由数据
-        getRouters( queryId ).then(res => {
-          if (res.code == 200) {
-            let data = res.data
-            const openMenu = forOpenMenu(data)
-            const sdata = JSON.parse(JSON.stringify(res.data))
-            const rdata = JSON.parse(JSON.stringify(res.data))
-            const sidebarRoutes = filterAsyncRouter(sdata)
-            const rewriteRoutes = filterAsyncRouter(rdata, false, true)
-            normalizeRouteNames(sidebarRoutes, collectRouteNames(constantRoutes))
-            normalizeRouteNames(rewriteRoutes, collectRouteNames(constantRoutes))
-            commit('SET_ROUTES', rewriteRoutes)
-            commit('SET_SIDEBAR_ROUTERS', sidebarRoutes)
-            commit('OPEN_MENU', openMenu)
-            resolve(rewriteRoutes)
-          }
-        })
-      })
+    async generateRoutes() {
+      const queryId = sessionStorage.getItem('routerId') || ''
+      const res = await getRouters(queryId)
+      if (res.code != 200) return []
+      const openMenu = forOpenMenu(res.data)
+      const sidebarRoutes = filterAsyncRouter(JSON.parse(JSON.stringify(res.data)))
+      const rewriteRoutes = filterAsyncRouter(JSON.parse(JSON.stringify(res.data)), false, true)
+      normalizeRouteNames(sidebarRoutes, collectRouteNames(constantRoutes))
+      normalizeRouteNames(rewriteRoutes, collectRouteNames(constantRoutes))
+      this.addRoutes = rewriteRoutes
+      this.routes = constantRoutes.concat(rewriteRoutes)
+      this.sidebarRouters = constantRoutes.concat(sidebarRoutes)
+      this.openMenu = openMenu
+      return rewriteRoutes
     }
   }
-}
-function forOpenMenu(data) {
+})
+
+function forOpenMenu(data, openArr = []) {
   for (let i = 0; i < data.length; i++) {
     if (data[i].children) {
-      openArr.push( '/' + data[i].path)
-      forOpenMenu(data[i].children)
+      openArr.push('/' + data[i].path)
+      forOpenMenu(data[i].children, openArr)
     }
   }
   return openArr;
@@ -149,5 +127,3 @@ export const loadView = (view) => {
   const loader = viewModules[`../../views/${normalizedView}.vue`] || viewModules[`../../views/${normalizedView}/index.vue`]
   return loader || (() => import('@/views/error/404.vue'))
 }
-
-export default permission

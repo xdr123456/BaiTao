@@ -13,11 +13,11 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { useStore } from 'vuex'
+import { useTagsViewStore } from '@/store/modules/tagsView'
 
-const store = useStore()
+const tagsViewStore = useTagsViewStore()
 const route = useRoute()
-const cachedViews = computed(() => store.state.tagsView.cachedViews)
+const cachedViews = computed(() => tagsViewStore.cachedViews)
 const key = computed(() => route.path)
 </script>
 

@@ -28,7 +28,7 @@
 
 <script setup>
 import { computed, onMounted, ref } from 'vue'
-import { useStore } from 'vuex'
+import { useAppStore } from '@/store/modules/app'
 import { isExternal } from '@/utils/validate'
 import { resolvePath as normalizePath } from '@/utils/path'
 import Item from './Item'
@@ -39,10 +39,10 @@ const props = defineProps({
   basePath: { type: String, default: '' },
   isLine: { type: Boolean, default: false }
 })
-const store = useStore()
+const appStore = useAppStore()
 const onlyOneChild = ref(null)
 const subMenu = ref()
-const device = computed(() => store.state.app.device)
+const device = computed(() => appStore.device)
 function hasOneShowingChild(children = [], parent) {
   const showingChildren = children.filter(child => {
     if (child.hidden) return false

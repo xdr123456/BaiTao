@@ -58,22 +58,30 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useStore } from 'vuex'
 import { ElMessageBox } from 'element-plus'
 import { ArrowLeft, ArrowRight, Close } from '@element-plus/icons-vue'
 import HomeSvg from '@/components/homeSvg'
 import Screenfull from '@/components/Screenfull'
 import SettingSvg from '@/components/SettingSvg'
+import { useSettingsStore } from '@/store/modules/settings'
+import { useTableBarStore } from '@/store/modules/tableBar'
+import { useAppStore } from '@/store/modules/app'
+import { usePermissionStore } from '@/store/modules/permission'
+import { useUserStore } from '@/store/modules/user'
 
-const store = useStore()
+const settingsStore = useSettingsStore()
+const tableBarStore = useTableBarStore()
+const appStore = useAppStore()
+const permissionStore = usePermissionStore()
+const userStore = useUserStore()
 const router = useRouter()
-const settings = computed(() => store.state.settings)
-const tableBar = computed(() => store.getters.tableBar)
-const device = computed(() => store.getters.device)
-const inMenuId = computed(() => store.getters.inMenuId)
+const settings = computed(() => settingsStore)
+const tableBar = computed(() => tableBarStore.tableBar)
+const device = computed(() => appStore.device)
+const inMenuId = computed(() => tableBarStore.inMenuId)
 const setting = computed({
-  get: () => store.state.settings.showSettings,
-  set: value => store.dispatch('settings/changeSetting', { key: 'showSettings', value })
+  get: () => settingsStore.showSettings,
+  set: value => settingsStore.changeSetting({ key: 'showSettings', value })
 })
 const vessel = ref()
 const grop = ref()
@@ -90,11 +98,11 @@ function mouseleave() { showIndexDelet.value = '' }
 function clickTableBar(item) {
   if (item.menuId === inMenuId.value) return
   sessionStorage.setItem('routerId', item.menuId); sessionStorage.setItem('fluctuantInfo', JSON.stringify(item))
-  store.dispatch('GenerateRoutes')
+  permissionStore.generateRoutes()
   if (item.isFrame === 0) window.open(item.path)
   else { router.push({ path: '/' + item.path }); window.location.reload() }
 }
-function clickDel(item) { if (item.menuId !== inMenuId.value) store.dispatch('delTablebar', item) }
+function clickDel(item) { if (item.menuId !== inMenuId.value) tableBarStore.delTablebar(item) }
 function tableWidthChange() {
   vesselWidth.value = vessel.value?.offsetWidth || 0
   tableWidth.value = grop.value?.offsetWidth || 0
@@ -110,7 +118,7 @@ function handleScreenfull(value) { screenfullStatus.value = value }
 function clearAllCookie() { window.localStorage.clear(); window.sessionStorage.clear() }
 function logout() {
   ElMessageBox.confirm('确定注销并退出系统吗？', '提示', { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' }).then(() => {
-    clearAllCookie(); store.dispatch('LogOut').then(() => { location.href = `${import.meta.env.BASE_URL}login` })
+    clearAllCookie(); userStore.logOut().then(() => { location.href = `${import.meta.env.BASE_URL}login` })
   }).catch(() => {})
 }
 function resizeHandler() { tableWidthChange() }

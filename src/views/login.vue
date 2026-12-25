@@ -98,16 +98,16 @@
 <script setup>
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useStore } from 'vuex'
 import { Iphone } from '@element-plus/icons-vue'
 import Cookies from 'js-cookie'
+import { useUserStore } from '@/store/modules/user'
 import { setCookie, setStorage } from '@/utils/auth.js'
 import { getCodeImg, getUserInfo, authCheckMac } from '@/api/login'
 import { encrypt, decrypt } from '@/utils/jsencrypt'
 
 const route = useRoute()
 const router = useRouter()
-const store = useStore()
+const userStore = useUserStore()
 const loginFormRef = ref()
 const loginWay = ref('usePass')
 const loading = ref(false)
@@ -141,7 +141,7 @@ function handleLogin() {
     if (loginForm.rememberMe) { Cookies.set('username', loginForm.username, { expires: 7 }); Cookies.set('password', encrypt(loginForm.password), { expires: 7 }); Cookies.set('rememberMe', loginForm.rememberMe, { expires: 7 }); Cookies.set('authCode', authCode.value, { expires: 7 }) }
     else { ['username', 'password', 'rememberMe', 'authCode'].forEach(key => Cookies.remove(key)) }
     loginForm.authCode = authCode.value
-    store.dispatch('Login', loginForm).then(() => router.push('/home')).catch(() => { loading.value = false; getCode() })
+    userStore.login(loginForm).then(() => router.push('/home')).catch(() => { loading.value = false; getCode() })
   })
 }
 function setupDingTalkLogin() {

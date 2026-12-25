@@ -205,7 +205,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useStore } from 'vuex'
 import { ElImageViewer, ElMessageBox } from 'element-plus'
 import { DArrowRight } from '@element-plus/icons-vue'
 import Navbar from '@/layout/components/Navbar'
@@ -222,17 +221,24 @@ import { formatTime } from '@/utils/formatTime'
 import { noticeList as fetchNoticeList, findListByNoticeId, findNotice, getNotice } from '@/api/system/notice'
 import Notice1 from '@/assets/images/Notice1.gif'
 import Notice2 from '@/assets/images/Notice2.gif'
+import { useSettingsStore } from '@/store/modules/settings'
+import { useUserStore } from '@/store/modules/user'
+import { usePermissionStore } from '@/store/modules/permission'
+import { useTagsViewStore } from '@/store/modules/tagsView'
 
-const store = useStore()
+const settingsStore = useSettingsStore()
+const userStore = useUserStore()
+const permissionStore = usePermissionStore()
+const tagsViewStore = useTagsViewStore()
 const router = useRouter()
-const showSettings = computed({ get: () => store.state.settings.showSettings, set: value => store.dispatch('settings/changeSetting', { key: 'showSettings', value }) })
-const rowBgColor = computed(() => store.state.settings.rowBgColor)
+const showSettings = computed({ get: () => settingsStore.showSettings, set: value => settingsStore.changeSetting({ key: 'showSettings', value }) })
+const rowBgColor = computed(() => settingsStore.rowBgColor)
 const imgs = ref([]); const previewVisible = ref(false); const openVisible = ref(false); const dialogVisible = ref(false); const dialogObj = ref({}); const pathUrlList = ref([]); const progressNum = ref(0); const mouse_index = ref(null); const imgList = ref([]); const activeName = ref(''); const menuTabs = ref([]); const themList = ref([]); const noticeList = ref([])
 function previewPicture(event) { if (event.target.tagName === 'IMG') { imgs.value = [event.target.src]; previewVisible.value = true } }
 function closePreview() { previewVisible.value = false; imgs.value = [] }
 function openPersonalCenter() { openVisible.value = true }
 function userInfoClose() { openVisible.value = false }
-function findNoticeData() { findNotice().then(response => { const noticeTitle = response.data?.noticeTitle; if (response.code === 200 && noticeTitle) { store.dispatch('findNotice', [noticeTitle]); sessionStorage.setItem('noticeArr', JSON.stringify([noticeTitle])) } }) }
+function findNoticeData() { findNotice().then(response => { const noticeTitle = response.data?.noticeTitle; if (response.code === 200 && noticeTitle) { userStore.setNotice([noticeTitle]); sessionStorage.setItem('noticeArr', JSON.stringify([noticeTitle])) } }) }
 function findNoticeList() { fetchNoticeList({ selectSum: 5 }).then(response => { if (response.code === 200) noticeList.value = response.data || [] }) }
 function moreNoticeList() { fetchNoticeList({ selectSum: 0 }).then(response => { if (response.code === 200) noticeList.value = response.data || [] }) }
 function handleNoticeClick(noticeId) {
@@ -243,11 +249,11 @@ function getUrlPath() { getList().then(response => { pathUrlList.value = respons
 function getHomeBannerData() { getHomeBanner().then(response => { if (response.code === 200) imgList.value = response.data }) }
 function getThmeData() {
   getThemeColourList().then(response => {
-    themList.value = response.data || []; store.dispatch('settings/changeSetting', { key: 'themList', value: themList.value }); sessionStorage.setItem('themList', JSON.stringify(themList.value))
+    themList.value = response.data || []; settingsStore.changeSetting({ key: 'themList', value: themList.value }); sessionStorage.setItem('themList', JSON.stringify(themList.value))
     getThme().then(themeResponse => {
       if (themeResponse.code !== 200) return
       const data = themeResponse.data; const theme = themList.value.find(item => item.them === data.themeStyle)
-      store.dispatch('settings/changeSetting', { key: 'sideTheme', value: data.themeStyle }); store.dispatch('settings/changeSetting', { key: 'rowBgColor', value: theme?.bgcCur || '' }); store.dispatch('settings/changeSetting', { key: 'colBgColor', value: theme?.colBgColor || '' })
+      settingsStore.changeSetting({ key: 'sideTheme', value: data.themeStyle }); settingsStore.changeSetting({ key: 'rowBgColor', value: theme?.bgcCur || '' }); settingsStore.changeSetting({ key: 'colBgColor', value: theme?.colBgColor || '' })
       sessionStorage.setItem('sideTheme', data.themeStyle); sessionStorage.setItem('rowBgColor', theme?.bgcCur || ''); sessionStorage.setItem('colBgColor', theme?.colBgColor || '')
     })
   })
@@ -255,16 +261,16 @@ function getThmeData() {
 function inits() { setTimeout(() => { progressNum.value = 30; setTimeout(() => { progressNum.value = 60; setTimeout(() => { progressNum.value = 100 }, 100) }, 100) }, 100) }
 function mouseOver(index) { if (index !== mouse_index.value) { progressNum.value = 0; inits() }; mouse_index.value = index }
 function mouseLeave() { mouse_index.value = null }
-function closeLogin() { ElMessageBox.confirm('确定注销并退出系统吗？', '提示', { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' }).then(() => store.dispatch('LogOut').then(() => { clearStoragr(); router.replace('/login') })).catch(() => {}) }
+function closeLogin() { ElMessageBox.confirm('确定注销并退出系统吗？', '提示', { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' }).then(() => userStore.logOut().then(() => { clearStoragr(); router.replace('/login') })).catch(() => {}) }
 function homePages() { homePage().then(response => { menuTabs.value = response.data || []; if (menuTabs.value.length) activeName.value = menuTabs.value[0].menuName }) }
 function handleClick() { mouse_index.value = null }
 function jumpUrl(item, path, card) {
-  sessionStorage.setItem('routerId', card.menuId); sessionStorage.setItem('fluctuantInfo', JSON.stringify(card)); store.dispatch('GenerateRoutes')
+  sessionStorage.setItem('routerId', card.menuId); sessionStorage.setItem('fluctuantInfo', JSON.stringify(card)); permissionStore.generateRoutes()
   pathUrlList.value.forEach(value => {
     if (value.path === card.path) {
       const basePath = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '')
       const routePath = String(value.path || '').replace(/^\/+/, '')
-      store.dispatch('tagsView/clearViews')
+      tagsViewStore.clearViews()
       sessionStorage.setItem('tagsView:skipNextRoute', '1')
       window.open(window.location.origin + basePath + '/' + routePath)
       sessionStorage.removeItem('tagsView:skipNextRoute')

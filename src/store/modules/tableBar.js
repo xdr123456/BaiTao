@@ -1,53 +1,27 @@
-const state = {
-    tableBar: JSON.parse( sessionStorage.getItem('tableBar') ) || [] ,
+import { defineStore } from 'pinia'
+
+export const useTableBarStore = defineStore('tableBar', {
+  state: () => ({
+    tableBar: JSON.parse(sessionStorage.getItem('tableBar')) || [],
     inMenuId: sessionStorage.getItem('routerId') || '',
-    pageLoading: false,
-}
-
-const mutations = {
-    SET_TABLEBAR: (state, tableBar) => {
-        let stateBar = state.tableBar
-        let isSame = false
-        for (let i = 0; i < stateBar.length; i++) {
-            if ( stateBar[i].menuId == tableBar.menuId ) {
-                isSame = true
-            }
-        }
-        if ( !isSame ) {
-            stateBar.push(tableBar)
-        }
-        state.tableBar = stateBar
-        sessionStorage.setItem('tableBar', JSON.stringify(state.tableBar))
+    pageLoading: false
+  }),
+  actions: {
+    setTablebar(tableBar) {
+      const isSame = this.tableBar.some(item => item.menuId == tableBar.menuId)
+      if (!isSame) this.tableBar.push(tableBar)
+      sessionStorage.setItem('tableBar', JSON.stringify(this.tableBar))
     },
-    DEL_TABLEBAR: (state, tableBar) => {
-        let stateBar = state.tableBar
-        for (let i = 0; i < stateBar.length; i++) {
-            if ( stateBar[i].menuId == tableBar.menuId ) {
-                stateBar.splice(i, 1)
-            }
+    delTablebar(tableBar) {
+      for (let i = 0; i < this.tableBar.length; i++) {
+        if (this.tableBar[i].menuId == tableBar.menuId) {
+          this.tableBar.splice(i, 1)
         }
-        state.tableBar = stateBar
-        sessionStorage.setItem('tableBar', JSON.stringify(state.tableBar))
+      }
+      sessionStorage.setItem('tableBar', JSON.stringify(this.tableBar))
     },
-    SET_PAGELOADING: (state, value) => {
-        state.pageLoading = value
+    setPageLoading(value) {
+      this.pageLoading = value
     }
-}
-
-const actions = {
-    setTablebar({ commit }, tableBar) {
-        commit('SET_TABLEBAR', tableBar)
-    },
-    delTablebar( {commit}, tableBar ) {
-        commit('DEL_TABLEBAR', tableBar)
-    },
-    setPageLoading( {commit}, value ){
-        commit('SET_PAGELOADING', value)
-    }
-}
-
-export default {
-    state,
-    mutations,
-    actions
-}
+  }
+})

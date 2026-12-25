@@ -20,7 +20,7 @@ BaiTaoCloud 反馈系统前端是一个基于 Vue 3 的单页应用，用于收�
 | 前端框架与语言 | Vue 3、Composition API、TypeScript |
 | 开发与构建 | Vite 5 |
 | UI 组件 | Element Plus、`@element-plus/icons-vue` |
-| 路由与状态 | Vue Router 4、Vuex 4 |
+| 路由与状态 | Vue Router 4、Pinia |
 | HTTP 请求 | Axios |
 | 样式 | Sass / SCSS |
 | 图表与富文本 | ECharts、Quill、WangEditor |

@@ -9,19 +9,19 @@
 
 <script setup>
 import { ref, watch } from 'vue'
-import { useStore } from 'vuex'
+import { useSettingsStore } from '@/store/modules/settings'
 
-const store = useStore()
+const settingsStore = useSettingsStore()
 const emit = defineEmits(['change'])
-const theme = ref(store.state.settings.theme || '#409EFF')
+const theme = ref(settingsStore.theme || '#409EFF')
 
 watch(theme, value => {
   if (typeof value !== 'string') return
   document.documentElement.style.setProperty('--el-color-primary', value)
-  store.dispatch('settings/changeSetting', { key: 'theme', value })
+  settingsStore.changeSetting({ key: 'theme', value })
   emit('change', value)
 })
-watch(() => store.state.settings.theme, value => {
+watch(() => settingsStore.theme, value => {
   if (value && value !== theme.value) theme.value = value
 }, { immediate: true })
 </script>
