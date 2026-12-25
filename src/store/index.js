@@ -1,0 +1,20 @@
+import { createStore } from 'vuex'
+import app from './modules/app'
+import user from './modules/user'
+import tagsView from './modules/tagsView'
+import permission from './modules/permission'
+import settings from './modules/settings'
+import getters from './getters'
+import tableBar from './modules/tableBar'
+
+export default createStore({
+  modules: {
+    app,
+    user,
+    tagsView,
+    permission,
+    settings,
+    tableBar
+  },
+  getters
+})

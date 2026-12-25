@@ -1,0 +1,20 @@
+@font-face {font-family: "iconfont";
+  src: url('//at.alicdn.com/t/font_2200652_r17on76ekvj.eot?t=1611371985511'); /* IE9 */
+  src: url('//at.alicdn.com/t/font_2200652_r17on76ekvj.eot?t=1611371985511#iefix') format('embedded-opentype'), /* IE6-IE8 */
+  url('data:application/x-font-woff2;charset=utf-8;base64,d09GMgABAAAAAAJwAAsAAAAABhwAAAIjAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHEIGVgCCcAooSgE2AiQDCAsGAAQgBYRtBy4bbgURBSTJfhS4ey7QMkATYIDt5eLAZTmIC/7/iIencf+dOzOfamASopDAJi9Cc1JSz0zOm9/guVU+CrAFEs8/4wmjgf+t6RjujYpQXbLnqWb6juR/t03DOo/TKANCIiQGXFM/gR4kD+hd1m0d1BgJOLDpQDvwaWSb0Iw3jF3gEp4TqNdrTKxvbh2pVVjrAvH00f2l2lxSUVilVqiuOVrER1Vq0/v0wYfw+/HPTAiSqszaune3cWP5p5/y68prJz4hRYCnq5AxhkIc1RZ3ZMG4rP58MYiiCH6qVHBQ7NUn2F9n1TaCblgKfnJPCJBAiWdr0DRKBank4zatz8ajwTfZkE1585nOGSzjn+Uf8QsEn8n++XnL/H+hC/gyvXyht+gXpnbFYPgBhp4jRTdZgVRUQ204qRm1NqFePSpwtN23se6us1VDra5zaqCzJ0VWa5gs7BiqNJhDtVpijXqV5nSDENuCpQ4w4gUAed5AHC8wz5ck7A9U4g/GiwxlivBKLY1HqmdsBQfonmD7MZETEhXVH1BfQ8tZU8hfkBebgTIripUGE/IcO5abrkQIiMcIO/AahjDCxKPDXjIjMtV5TnVvyvoxrpQeQy2BBqDzBKzeKCF/ulClzx8g7SpocUtHTXmB2MLOD0qZogfZ2FOvjntRs7jRKkIQQNgoAjuwCAXBCEz1ixzUExkzIj+p5fYk6mvP1nfGD6hjPVieFHZ7Rp4iyWoFAAAA') format('woff2'),
+  url('//at.alicdn.com/t/font_2200652_r17on76ekvj.woff?t=1611371985511') format('woff'),
+  url('//at.alicdn.com/t/font_2200652_r17on76ekvj.ttf?t=1611371985511') format('truetype'), /* chrome, firefox, opera, Safari, Android, iOS 4.2+ */
+  url('//at.alicdn.com/t/font_2200652_r17on76ekvj.svg?t=1611371985511#iconfont') format('svg'); /* iOS 4.1- */
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-left:before {
+  content: "\e600";
+}

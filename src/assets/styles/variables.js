@@ -1,0 +1,20 @@
+export default {
+  menuText: '#000',
+  menuActiveText: '#409EFF',
+  subMenuActiveText: '#f4f4f5',
+  menuBg: '#C0DAF2',
+  menuHover: '#263445',
+  menuLightBg: '#ffebf8',
+  menuLightHover: '#f0f1f5',
+  subMenuBg: '#c3def8',
+  subMenuHover: 'rgba(0, 0, 0, 0.06)',
+  sideBarWidth: '200px',
+  sidebarTitle: '#ffffff',
+  sidebarLightTitle: '#001529',
+  violet: '#2F3012',
+  violetBg: '#A38FB4',
+  greenBg: '#211441',
+  depGreenBg: '#03417A',
+  violetBgBg: '#b29fc0',
+  violetBgHover: 'rgba(0, 0, 0, 0.06)'
+}

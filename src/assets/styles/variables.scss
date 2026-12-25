@@ -1,0 +1,63 @@
+// base color
+$blue:#324157;
+$light-blue:#3A71A8;
+$red:#C03639;
+$pink: #E65D6E;
+$green: #30B08F;
+$tiffany: #4AB7BD;
+$yellow:#FEC171;
+$panGreen: #30B08F;
+
+// sidebar
+$menuText:#000;
+$menuActiveText:#409EFF;
+$subMenuActiveText:#f4f4f5; // https://github.com/ElemeFE/element/issues/12951
+
+$menuBg: #C0DAF2;
+$menuHover:#263445;
+$sidebarTitle: #ffffff;
+
+$menuLightBg:#ffebf8;
+$menuLightHover:#f0f1f5;
+$sidebarLightTitle: #001529;
+
+$violet: #2F3012;
+
+$violetBg: #A38FB4;
+
+$subMenuBg:#c3def8;
+
+$violetBgBg: #b29fc0;
+
+$greenBg: #211441;
+
+$subMenuHover:rgba(0, 0, 0, 0.06);
+
+$violetBgHover: rgba(0, 0, 0, 0.06);
+
+$depGreenBg: #03417A;
+
+$sideBarWidth: 200px;
+
+// the :export directive shares Sass variables with the application
+// https://www.bluematador.com/blog/how-to-share-variables-between-js-and-sass
+:export {
+    menuText: $menuText;
+    menuActiveText: $menuActiveText;
+    subMenuActiveText: $subMenuActiveText;
+    menuBg: $menuBg;
+    menuHover: $menuHover;
+    menuLightBg: $menuLightBg;
+    menuLightHover: $menuLightHover;
+    subMenuBg: $subMenuBg;
+    subMenuHover: $subMenuHover;
+    sideBarWidth: $sideBarWidth;
+    sidebarTitle: $sidebarTitle;
+    sidebarLightTitle: $sidebarLightTitle;
+    violet: $violet;
+    violetBg: $violetBg;
+    greenBg: $greenBg;
+    depGreenBg: $depGreenBg;
+    violetBgBg: $violetBgBg;
+    violetBgHover: $violetBgHover;
+}
