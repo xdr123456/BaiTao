@@ -127,26 +127,27 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch, nextTick } from 'vue'
-import { ElMessage } from 'element-plus'
+import { ElMessage, type FormInstance, type FormItemRule, type FormRules, type TreeInstance } from 'element-plus'
 import { ArrowRight, FolderOpened, InfoFilled, LocationInformation, Lock, Search } from '@element-plus/icons-vue'
-import Editor from '@/components/Editor'
+import Editor from '@/components/Editor/index.vue'
 import { getFeedbackMenus, submitFeedback } from '@/api/feedback/create'
+import type { FeedbackId, FeedbackMenu } from '@/types/feedback'
 
-const menuTree = ref()
-const feedbackForm = ref()
+const menuTree = ref<TreeInstance>()
+const feedbackForm = ref<FormInstance>()
 const menuLoading = ref(false)
 const submitting = ref(false)
 const menuSearch = ref('')
-const menuOptions = ref([])
-const selectedMenuId = ref(null)
-const selectedMenuPath = ref([])
+const menuOptions = ref<FeedbackMenu[]>([])
+const selectedMenuId = ref<FeedbackId | null>(null)
+const selectedMenuPath = ref<FeedbackMenu[]>([])
 const defaultProps = { children: 'children', label: 'label', disabled: 'disabled' }
-const form = reactive({ menuId: null, title: '', content: '' })
-function getContentText(value) { return String(value || '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').replace(/\s/g, '') }
+const form = reactive<{ menuId: FeedbackId | null; title: string; content: string }>({ menuId: null, title: '', content: '' })
+function getContentText(value: string) { return String(value || '').replace(/<[^>]*>/g, '').replace(/&nbsp;|&#160;/gi, ' ').replace(/\s/g, '') }
 const contentText = computed(() => getContentText(form.content))
-function validateContent(value, callback) {
+const validateContent: NonNullable<FormItemRule['validator']> = (_rule, value, callback) => {
   const html = String(value || '')
   const text = getContentText(html)
   const hasImage = /<img\b[^>]*\bsrc\s*=\s*["'][^"']+["'][^>]*>/i.test(html)
@@ -155,22 +156,24 @@ function validateContent(value, callback) {
   if (html.length > 100000) return callback(new Error('反馈正文内容过长'))
   callback()
 }
-const rules = {
+const validateTitle: NonNullable<FormItemRule['validator']> = (_rule, value, callback) => {
+  const title = String(value || '').trim()
+  if (!title) return callback(new Error('请输入建议标题'))
+  if (title.length > 200) return callback(new Error('建议标题不能超过200个字符'))
+  callback()
+}
+const rules: FormRules = {
   menuId: [{ required: true, message: '请选择反馈菜单', trigger: 'change' }],
-  title: [{ validator: (rule, value, callback) => {
-    if (!value || !value.trim()) return callback(new Error('请输入建议标题'))
-    if (value.trim().length > 200) return callback(new Error('建议标题不能超过200个字符'))
-    callback()
-  }, trigger: 'blur' }],
-  content: [{ validator: (rule, value, callback) => validateContent(value, callback), trigger: 'blur' }]
+  title: [{ validator: validateTitle, trigger: 'blur' }],
+  content: [{ validator: validateContent, trigger: 'blur' }]
 }
 function getMenuList() {
   menuLoading.value = true
   getFeedbackMenus().then(response => { menuOptions.value = Array.isArray(response.data) ? response.data : [] }).catch(() => { menuOptions.value = [] }).finally(() => { menuLoading.value = false })
 }
-function filterNode(value, data) { return !value || String(data.label || '').toLowerCase().includes(value.toLowerCase()) }
-function isSelectableMenu(data) { return !data.disabled && (!data.children || data.children.length === 0) }
-function findMenuPath(nodes, targetId, parents = []) {
+function filterNode(value: string, data: FeedbackMenu) { return !value || String(data.label || '').toLowerCase().includes(value.toLowerCase()) }
+function isSelectableMenu(data: FeedbackMenu) { return !data.disabled && (!data.children || data.children.length === 0) }
+function findMenuPath(nodes: FeedbackMenu[], targetId: FeedbackId, parents: FeedbackMenu[] = []): FeedbackMenu[] {
   for (const item of nodes) {
     const currentPath = parents.concat(item)
     if (String(item.id) === String(targetId)) return currentPath
@@ -181,7 +184,7 @@ function findMenuPath(nodes, targetId, parents = []) {
   }
   return []
 }
-function handleMenuSelect(data) {
+function handleMenuSelect(data: FeedbackMenu) {
   if (!isSelectableMenu(data)) { nextTick(() => menuTree.value?.setCurrentKey(selectedMenuId.value)); return }
   selectedMenuId.value = data.id; selectedMenuPath.value = findMenuPath(menuOptions.value, data.id); form.menuId = data.id
   feedbackForm.value?.validateField('menuId')
@@ -189,8 +192,9 @@ function handleMenuSelect(data) {
 function handleSubmit() {
   if (submitting.value) return
   submitting.value = true
-  feedbackForm.value?.validate(valid => {
+  feedbackForm.value?.validate((valid: boolean) => {
     if (!valid) { submitting.value = false; return }
+    if (form.menuId === null) { submitting.value = false; return }
     submitFeedback({ menuId: form.menuId, title: form.title.trim(), content: form.content }).then(response => {
       if (response.code === 200) { ElMessage.success(response.msg || '提交成功'); resetForm() }
     }).finally(() => { submitting.value = false })
@@ -202,7 +206,7 @@ function resetForm() {
   menuTree.value?.setCurrentKey(null)
   nextTick(() => feedbackForm.value?.clearValidate())
 }
-watch(menuSearch, value => menuTree.value?.filter(value))
+watch(menuSearch, (value: string) => menuTree.value?.filter(value))
 onMounted(getMenuList)
 </script>
 

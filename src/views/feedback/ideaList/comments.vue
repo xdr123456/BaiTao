@@ -147,47 +147,90 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onMounted, reactive, ref, toRefs, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter, type LocationQueryValue } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ArrowLeft, ChatDotRound, ChatLineSquare, LocationInformation, Lock, Picture, Pointer } from '@element-plus/icons-vue'
 import 'quill/dist/quill.core.css'
 import 'quill/dist/quill.snow.css'
 import { getFeedbackComments, getFeedbackDetail, postFeedbackComment, postFeedbackVote } from '@/api/feedback/ideaList'
+import type { FeedbackComment, FeedbackId, FeedbackSummary, FeedbackVote } from '@/types/feedback'
 
-const props = defineProps({ feedbackId: { type: [String, Number], default: null } })
-const emit = defineEmits(['back'])
+interface FeedbackDetailState {
+  id: FeedbackId | null
+  menuPath: string
+  title: string
+  nickname: string
+  createTime: string
+  likeCount: number
+  dislikeCount: number
+  commentCount: number
+  userVote: FeedbackVote
+  imageCount: number
+  content: string
+  summary: string
+}
+
+interface FeedbackCommentState extends FeedbackComment {
+  likeCount: number
+  dislikeCount: number
+  userVote: FeedbackVote
+}
+
+interface FeedbackPageState {
+  loading: boolean
+  detail: FeedbackDetailState
+  comments: FeedbackCommentState[]
+  commentsTotal: number | null
+  commentsPageNum: number
+  commentsPageSize: number
+  commentContent: string
+  commentSubmitting: boolean
+  commentLoading: boolean
+  commentError: boolean
+  voteLoading: string | null
+  detailRequestToken: number
+  commentsRequestToken: number
+  commentSubmitToken: number
+  voteRequestToken: number
+}
+
+type VoteTarget = Pick<FeedbackCommentState, 'likeCount' | 'dislikeCount' | 'userVote'>
+
+const props = withDefaults(defineProps<{ feedbackId?: FeedbackId | null }>(), { feedbackId: null })
+const emit = defineEmits<{ (event: 'back'): void }>()
 const route = useRoute()
 const router = useRouter()
-const state = reactive({
+const state = reactive<FeedbackPageState>({
   loading: false, detail: createDetail(), comments: [], commentsTotal: null, commentsPageNum: 1, commentsPageSize: 5,
   commentContent: '', commentSubmitting: false, commentLoading: false, commentError: false, voteLoading: null,
   detailRequestToken: 0, commentsRequestToken: 0, commentSubmitToken: 0, voteRequestToken: 0
 })
 const { loading, detail, comments, commentsTotal, commentsPageNum, commentsPageSize, commentContent, commentSubmitting, commentLoading, commentError, voteLoading } = toRefs(state)
-function createDetail() { return { id: null, menuPath: '', title: '', nickname: '', createTime: '', likeCount: 0, dislikeCount: 0, commentCount: 0, userVote: 0, imageCount: 0, content: '', summary: '' } }
-function getFeedbackId() { return props.feedbackId || route.params.id || route.query.id }
-function isCurrentFeedback(id) { return String(getFeedbackId()) === String(id) }
-function resetComments() { state.commentsRequestToken += 1; state.commentSubmitToken += 1; Object.assign(state, { comments: [], commentsTotal: null, commentsPageNum: 1, commentContent: '', commentError: false, commentSubmitting: false, commentLoading: false }) }
-function isCurrentFeedbackRequest(token, id) { return token === state.detailRequestToken && isCurrentFeedback(id) }
+function createDetail(): FeedbackDetailState { return { id: null, menuPath: '', title: '', nickname: '', createTime: '', likeCount: 0, dislikeCount: 0, commentCount: 0, userVote: 0, imageCount: 0, content: '', summary: '' } }
+function normalizeRouteId(value: LocationQueryValue | LocationQueryValue[] | undefined): FeedbackId | null { return Array.isArray(value) ? value[0] || null : value || null }
+function getFeedbackId(): FeedbackId | null { return props.feedbackId ?? normalizeRouteId(route.params.id) ?? normalizeRouteId(route.query.id) }
+function isCurrentFeedback(id: FeedbackId | null): boolean { return String(getFeedbackId()) === String(id) }
+function resetComments(): void { state.commentsRequestToken += 1; state.commentSubmitToken += 1; Object.assign(state, { comments: [], commentsTotal: null, commentsPageNum: 1, commentContent: '', commentError: false, commentSubmitting: false, commentLoading: false }) }
+function isCurrentFeedbackRequest(token: number, id: FeedbackId): boolean { return token === state.detailRequestToken && isCurrentFeedback(id) }
 function getDetail() {
   const requestToken = ++state.detailRequestToken
   const id = getFeedbackId(); state.voteRequestToken += 1; resetComments(); state.detail = createDetail(); state.voteLoading = null
-  if (!id) { state.loading = false; ElMessage.warning('缺少反馈记录ID'); return }
+  if (id === null || id === '') { state.loading = false; ElMessage.warning('缺少反馈记录ID'); return }
   state.loading = true
   getFeedbackDetail({ id }).then(response => { if (isCurrentFeedbackRequest(requestToken, id)) { state.detail = Object.assign(createDetail(), response.data || {}); getComments(id) } }).catch(() => { if (isCurrentFeedbackRequest(requestToken, id)) state.detail = createDetail() }).finally(() => { if (isCurrentFeedbackRequest(requestToken, id)) state.loading = false })
 }
-function normalizeComment(comment) { return Object.assign({ likeCount: 0, dislikeCount: 0, userVote: 0 }, comment) }
-function isCurrentCommentsRequest(token, id) { return token === state.commentsRequestToken && isCurrentFeedback(id) }
-function getComments(feedbackId = getFeedbackId()) {
-  if (!feedbackId) return
+function normalizeComment(comment: FeedbackComment): FeedbackCommentState { return { ...comment, likeCount: comment.likeCount || 0, dislikeCount: comment.dislikeCount || 0, userVote: comment.userVote || 0 } }
+function isCurrentCommentsRequest(token: number, id: FeedbackId): boolean { return token === state.commentsRequestToken && isCurrentFeedback(id) }
+function getComments(feedbackId: FeedbackId | null = getFeedbackId()): void {
+  if (feedbackId === null || feedbackId === '') return
   const requestToken = ++state.commentsRequestToken; state.commentLoading = true; state.commentError = false
   getFeedbackComments({ id: feedbackId, pageNum: state.commentsPageNum, pageSize: state.commentsPageSize }).then(response => {
     if (isCurrentCommentsRequest(requestToken, feedbackId)) { state.comments = Array.isArray(response.rows) ? response.rows.map(normalizeComment) : []; state.commentsTotal = Number(response.total) || 0 }
   }).catch(() => { if (isCurrentCommentsRequest(requestToken, feedbackId)) { state.comments = []; state.commentsTotal = 0; state.commentError = true } }).finally(() => { if (requestToken === state.commentsRequestToken) state.commentLoading = false })
 }
-function handleCommentPageChange(page) { state.commentsPageNum = page; getComments() }
+function handleCommentPageChange(page: number): void { state.commentsPageNum = page; getComments() }
 function handleCommentSubmit() {
   if (state.commentSubmitting) return
   const id = getFeedbackId(); const content = String(state.commentContent || '').trim()
@@ -200,21 +243,26 @@ function handleCommentSubmit() {
     if (response.code === 200) { state.commentContent = ''; state.commentsPageNum = 1; ElMessage.success(response.msg || '留言成功'); getDetail() }
   }).finally(() => { if (requestToken === state.commentSubmitToken) state.commentSubmitting = false })
 }
-function getVoteType(currentVote, targetVote) { return Number(currentVote) === targetVote ? 0 : targetVote }
-function applyVoteResult(target, data) { if (!data) return; ['likeCount', 'dislikeCount', 'userVote'].forEach(key => { if (Object.prototype.hasOwnProperty.call(data, key)) target[key] = data[key] }) }
-function isCurrentVote(token, id) { return token === state.voteRequestToken && isCurrentFeedback(id) }
-function handleFeedbackVote(targetVote) {
-  if (!state.detail.id || state.voteLoading) return
+function getVoteType(currentVote: FeedbackVote, targetVote: 1 | -1): FeedbackVote { return currentVote === targetVote ? 0 : targetVote }
+function applyVoteResult(target: VoteTarget, data?: Partial<FeedbackSummary>): void {
+  if (!data) return
+  if (data.likeCount !== undefined) target.likeCount = data.likeCount
+  if (data.dislikeCount !== undefined) target.dislikeCount = data.dislikeCount
+  if (data.userVote !== undefined) target.userVote = data.userVote
+}
+function isCurrentVote(token: number, id: FeedbackId | null): boolean { return token === state.voteRequestToken && isCurrentFeedback(id) }
+function handleFeedbackVote(targetVote: 1 | -1): void {
+  if (state.detail.id === null || state.detail.id === '' || state.voteLoading) return
   const feedbackId = state.detail.id; const requestToken = ++state.voteRequestToken; state.voteLoading = targetVote === 1 ? 'feedback-like' : 'feedback-dislike'
   postFeedbackVote({ targetType: 1, targetId: feedbackId, voteType: getVoteType(state.detail.userVote, targetVote) }).then(response => { if (isCurrentVote(requestToken, feedbackId) && response.code === 200) applyVoteResult(state.detail, response.data) }).finally(() => { if (isCurrentVote(requestToken, feedbackId)) state.voteLoading = null })
 }
-function isCurrentCommentVote(token, feedbackId, commentId) { return isCurrentVote(token, feedbackId) && state.comments.some(item => String(item.id) === String(commentId)) }
-function handleCommentVote(comment, targetVote) {
-  if (!comment?.id || state.voteLoading) return
+function isCurrentCommentVote(token: number, feedbackId: FeedbackId | null, commentId: FeedbackId): boolean { return isCurrentVote(token, feedbackId) && state.comments.some(item => String(item.id) === String(commentId)) }
+function handleCommentVote(comment: FeedbackCommentState, targetVote: 1 | -1): void {
+  if (comment.id === '' || state.voteLoading) return
   const feedbackId = getFeedbackId(); const requestToken = ++state.voteRequestToken; const action = targetVote === 1 ? 'like' : 'dislike'; state.voteLoading = `comment-${action}-${comment.id}`
   postFeedbackVote({ targetType: 2, targetId: comment.id, voteType: getVoteType(comment.userVote, targetVote) }).then(response => { if (isCurrentCommentVote(requestToken, feedbackId, comment.id) && response.code === 200) applyVoteResult(comment, response.data) }).finally(() => { if (isCurrentCommentVote(requestToken, feedbackId, comment.id)) state.voteLoading = null })
 }
-function goBack() { emit('back'); if (!route.name) router.push({ path: '/feedback/ideaList' }) }
+function goBack(): void { emit('back'); if (!route.name) router.push({ path: '/feedback/ideaList' }) }
 watch(() => [route.fullPath, props.feedbackId], getDetail)
 onMounted(getDetail)
 </script>

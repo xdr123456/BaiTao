@@ -17,7 +17,7 @@ BaiTaoCloud 反馈系统前端是一个基于 Vue 3 的单页应用，用于收�
 
 | 类别 | 技术 |
 | --- | --- |
-| 前端框架 | Vue 3、Composition API |
+| 前端框架与语言 | Vue 3、Composition API、TypeScript |
 | 开发与构建 | Vite 5 |
 | UI 组件 | Element Plus、`@element-plus/icons-vue` |
 | 路由与状态 | Vue Router 4、Vuex 4 |
@@ -56,7 +56,12 @@ npm run preview
 
 # 检查 JS 和 Vue 文件
 npm run lint
+
+# 检查 TypeScript 类型
+npm run typecheck
 ```
+
+TypeScript 正在渐进接入。反馈提交、列表、详情页面及对应 API 使用严格类型检查；原有其他 JavaScript 页面保持兼容，后续可逐步迁移为 TypeScript。
 
 构建文件输出到 `feedbackSystem/`，静态资源位于其中的 `static/` 目录。应用部署路径配置为 `/feedbackSystem/`，部署服务器需按此路径提供前端静态文件，并将 API 请求转发到对应后端。
 

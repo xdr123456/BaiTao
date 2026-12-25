@@ -9,7 +9,8 @@
     "build:prod": "vite build --mode production",
     "build:stage": "vite build --mode staging",
     "preview": "vite preview",
-    "lint": "eslint --ext .js,.vue src"
+    "lint": "eslint --ext .js,.vue src",
+    "typecheck": "vue-tsc --noEmit --project tsconfig.json"
   },
   "husky": {
     "hooks": {
@@ -36,6 +37,7 @@
     "url": "https://gitee.com/y_project/RouYi-Vue.git"
   },
   "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
     "@microsoft/fetch-event-source": "^2.0.1",
     "@vue/shared": "^3.5.25",
     "awe-dnd": "^0.3.4",
@@ -44,7 +46,6 @@
     "clipboard": "2.0.6",
     "core-js": "3.8.1",
     "echarts": "4.9.0",
-    "@element-plus/icons-vue": "^2.3.2",
     "element-plus": "^2.11.5",
     "exceljs": "^4.4.0",
     "file-saver": "^2.0.4",
@@ -73,8 +74,10 @@
     "lint-staged": "10.5.3",
     "runjs": "4.4.2",
     "sass": "^1.80.0",
+    "typescript": "~5.8.3",
     "vite": "^5.4.10",
-    "vite-svg-loader": "^5.1.0"
+    "vite-svg-loader": "^5.1.0",
+    "vue-tsc": "~2.2.12"
   },
   "engines": {
     "node": ">=18.0.0",

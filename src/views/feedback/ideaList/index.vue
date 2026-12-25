@@ -156,46 +156,72 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { ChatDotRound, Picture, Search } from '@element-plus/icons-vue'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
-import FeedbackComments from './comments'
+import FeedbackComments from './comments.vue'
 import { getFeedbackMenus } from '@/api/feedback/create'
 import { getFeedbackList } from '@/api/feedback/ideaList'
+import type { FeedbackId, FeedbackListQuery, FeedbackMenu, FeedbackSummary } from '@/types/feedback'
+
+interface FeedbackMenuOption {
+  value: FeedbackId
+  label: string
+  disabled: boolean
+  children?: FeedbackMenuOption[]
+  leaf?: boolean
+}
+
+interface FeedbackQueryState {
+  pageNum: number
+  pageSize: number
+  menuId: FeedbackId | null
+  keyword: string
+  beginTime: string
+  endTime: string
+  sortBy: 'latest' | 'likes' | 'comments'
+}
 
 const loading = ref(false)
 const showDetail = ref(false)
-const selectedFeedbackId = ref(null)
-const feedbackList = ref([])
-const menuOptions = ref([])
-const menuCascaderValue = ref(null)
-const dateRange = ref([])
+const selectedFeedbackId = ref<FeedbackId | null>(null)
+const feedbackList = ref<FeedbackSummary[]>([])
+const menuOptions = ref<FeedbackMenuOption[]>([])
+const menuCascaderValue = ref<FeedbackId | FeedbackId[] | null>(null)
+const dateRange = ref<Array<string | null>>([])
 const total = ref(0)
 const tableHeight = ref(700)
 const menuCascaderProps = { emitPath: false }
 const tableHeaderStyle = { color: '#2f5597', background: '#f4f7fb', fontWeight: '600' }
-function createQueryParams() { return { pageNum: 1, pageSize: 20, menuId: null, keyword: '', beginTime: '', endTime: '', sortBy: 'latest' } }
+function createQueryParams(): FeedbackQueryState { return { pageNum: 1, pageSize: 20, menuId: null, keyword: '', beginTime: '', endTime: '', sortBy: 'latest' } }
 const queryParams = reactive(createQueryParams())
-function formatMenuOptions(nodes) { return nodes.map(item => ({ value: item.id, label: item.label || '', disabled: item.disabled === true, ...(item.children?.length ? { children: formatMenuOptions(item.children) } : { leaf: true }) })) }
+function formatMenuOptions(nodes: FeedbackMenu[]): FeedbackMenuOption[] { return nodes.map(item => ({ value: item.id, label: item.label || '', disabled: item.disabled === true, ...(item.children?.length ? { children: formatMenuOptions(item.children) } : { leaf: true }) })) }
 function getMenuOptions() {
   getFeedbackMenus().then(response => { menuOptions.value = formatMenuOptions(response.data || []) }).catch(() => { menuOptions.value = [] })
 }
-function handleMenuChange(value) { const selectedValue = Array.isArray(value) ? value[value.length - 1] : value; queryParams.menuId = selectedValue == null ? null : selectedValue; handleQuery() }
+function handleMenuChange(value: FeedbackId | FeedbackId[] | null) { const selectedValue = Array.isArray(value) ? value[value.length - 1] : value; queryParams.menuId = selectedValue == null ? null : selectedValue; handleQuery() }
 function getList() {
   loading.value = true
   const date = dateRange.value || []
-  const params = { pageNum: queryParams.pageNum, pageSize: queryParams.pageSize, menuId: queryParams.menuId, keyword: queryParams.keyword, beginTime: date[0] || '', endTime: date[1] || '', sortBy: queryParams.sortBy }
-  Object.keys(params).forEach(key => { if (params[key] === '' || params[key] == null) delete params[key] })
+  const params: FeedbackListQuery = {
+    pageNum: queryParams.pageNum,
+    pageSize: queryParams.pageSize,
+    sortBy: queryParams.sortBy
+  }
+  if (queryParams.menuId !== null) params.menuId = queryParams.menuId
+  if (queryParams.keyword) params.keyword = queryParams.keyword
+  if (date[0]) params.beginTime = date[0]
+  if (date[1]) params.endTime = date[1]
   getFeedbackList(params).then(response => { feedbackList.value = Array.isArray(response.rows) ? response.rows : []; total.value = Number(response.total) || 0 }).catch(() => { feedbackList.value = []; total.value = 0 }).finally(() => { loading.value = false })
 }
 function handleQuery() { queryParams.pageNum = 1; getList() }
 function resetQuery() { Object.assign(queryParams, createQueryParams()); menuCascaderValue.value = null; dateRange.value = []; getList() }
-function handlePageChange(page) { queryParams.pageNum = page; getList() }
-function handleSizeChange(size) { queryParams.pageSize = size; queryParams.pageNum = 1; getList() }
-function handleDetail(row) { if (row?.id) { selectedFeedbackId.value = row.id; showDetail.value = true } }
+function handlePageChange(page: number) { queryParams.pageNum = page; getList() }
+function handleSizeChange(size: number) { queryParams.pageSize = size; queryParams.pageNum = 1; getList() }
+function handleDetail(row: FeedbackSummary) { if (row.id) { selectedFeedbackId.value = row.id; showDetail.value = true } }
 function handleBackToList() { showDetail.value = false; selectedFeedbackId.value = null; getList() }
-function updateTableHeight() { tableHeight.value = Math.max(window.innerHeight - 300, 480) }
+function updateTableHeight(): void { tableHeight.value = Math.max(window.innerHeight - 300, 480) }
 onMounted(() => {
   updateTableHeight()
   window.addEventListener('resize', updateTableHeight)
