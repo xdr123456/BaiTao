@@ -6,7 +6,6 @@
         :model="queryParams"
         :inline="true"
         @submit.prevent
-        size="small"
       >
         <el-form-item label="反馈菜单">
           <el-cascader
@@ -136,7 +135,6 @@
         <el-config-provider :locale="zhCn">
           <el-pagination
             background
-            size="small"
             layout="total, sizes, prev, pager, next, jumper"
             :current-page="queryParams.pageNum"
             :page-size="queryParams.pageSize"
