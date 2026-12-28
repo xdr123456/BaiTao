@@ -29,7 +29,7 @@ Quill.register(UploadedVideo);
 </script>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import request from '@/utils/request'
 
@@ -41,7 +41,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue', 'input', 'on-change', 'on-text-change', 'on-selection-change', 'on-editor-change'])
 const editor = ref()
-const quill = ref(null)
+const quill = shallowRef(null)
 const currentValue = ref(props.modelValue || props.value || '')
 const styles = computed(() => ({
   ...(props.minHeight ? { minHeight: `${props.minHeight}px` } : {}),
