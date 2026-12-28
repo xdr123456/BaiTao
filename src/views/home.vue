@@ -26,7 +26,7 @@
     </div> -->
     <div class="notice-card">
       <div class="content_box">
-        <el-card class="box-card" :body-style="{ maxHeight: '190px' }">
+        <el-card class="box-card" :body-style="{ maxHeight: '176px', overflow: 'hidden' }">
           <template #header>
           <div class="clearfix">
             <span>公告</span>

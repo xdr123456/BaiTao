@@ -266,15 +266,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', updateTableHeight))
       color: #344563;
       // font-size: 14px;
     }
-
-    .el-input__inner,
-    .el-range-input,
-    .el-range-separator,
-    .el-select__selected-item,
-    .el-select__placeholder,
-    .el-button {
-      // font-size: 14px;
-    }
   }
 
   .menu-select {
